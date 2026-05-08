@@ -1,0 +1,14 @@
+{
+  "name": "spacebook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpaceBook — predictive alignment of reservation systems and actual utilization in public spaces",
+  "scripts": {
+    "install:all": "cd backend && npm install",
+    "start": "cd backend && npm start",
+    "dev": "cd backend && npm run dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
