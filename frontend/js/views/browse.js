@@ -98,10 +98,14 @@ function openBookModal(spaceId) {
 }
 
 export function bindBookForm(getUser, onBookingCreated) {
-  document.getElementById('bookForm').addEventListener('submit', async (e) => {
+  const form = document.getElementById('bookForm');
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const user = getUser();
     if (!user || pendingSpaceId == null) return;
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn.disabled) return; // guard: already submitting
 
     const date = document.getElementById('bookDate').value;
     const hour = parseInt(document.getElementById('bookHour').value, 10);
@@ -111,6 +115,10 @@ export function bindBookForm(getUser, onBookingCreated) {
     const display = hour % 12 || 12;
     const suffix = hour >= 12 ? 'PM' : 'AM';
     const timeSlot = `${display}:00 ${suffix} (${duration}h)`;
+
+    submitBtn.disabled = true;
+    const originalLabel = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="ti ti-loader-2"></i> Booking…';
 
     try {
       const { booking } = await api.createBooking({
@@ -124,11 +132,14 @@ export function bindBookForm(getUser, onBookingCreated) {
       closeModal('bookModal');
       showToast(`Booking confirmed! Ref: ${booking.bookingRef}`, 'success');
       pendingSpaceId = null;
-      document.getElementById('bookForm').reset();
+      form.reset();
       await refreshSpaces();
       onBookingCreated();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalLabel;
     }
   });
 }

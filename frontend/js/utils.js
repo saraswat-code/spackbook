@@ -1,5 +1,11 @@
 export function formatDate(iso) {
-  const d = new Date(iso);
+  // Parse YYYY-MM-DD as a local date — `new Date('2026-05-09')` is parsed
+  // as UTC midnight, which displays as the previous day in any timezone
+  // west of UTC.
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  const d = m
+    ? new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10))
+    : new Date(iso);
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 

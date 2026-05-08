@@ -80,8 +80,12 @@ function openCancelModal(bookingId) {
 }
 
 export function bindCancelButton(onCancelled) {
-  document.getElementById('confirmCancelBtn').addEventListener('click', async () => {
-    if (pendingCancelId == null) return;
+  const btn = document.getElementById('confirmCancelBtn');
+  btn.addEventListener('click', async () => {
+    if (pendingCancelId == null || btn.disabled) return;
+    btn.disabled = true;
+    const originalLabel = btn.innerHTML;
+    btn.innerHTML = '<i class="ti ti-loader-2"></i> Cancelling…';
     try {
       await api.cancelBooking(pendingCancelId);
       closeModal('cancelModal');
@@ -90,6 +94,9 @@ export function bindCancelButton(onCancelled) {
       onCancelled();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalLabel;
     }
   });
 }

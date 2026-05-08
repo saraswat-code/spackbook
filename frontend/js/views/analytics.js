@@ -20,12 +20,12 @@ export async function refreshAnalytics() {
 }
 
 function render() {
-  if (!state.analytics) return;
+  if (!state.analytics || !state.analytics.perSpace?.length) return;
   renderModelStrip();
   renderMetrics();
   renderUtilChart();
   renderNoShowChart();
-  renderForecastChart();
+  if (state.forecast?.length) renderForecastChart();
   renderStatusTable();
   renderInsights();
 }
@@ -170,14 +170,20 @@ function renderInsights() {
   const sorted = [...a.perSpace].sort((x, y) => y.noShowRate - x.noShowRate);
   const worst = sorted[0];
   const best = sorted[sorted.length - 1];
-  const peak = state.forecast.reduce((m, f) => (f.predictedDemand > m.predictedDemand ? f : m), state.forecast[0]);
 
   const insights = [
     `<i class="ti ti-alert-triangle"></i><div><strong>Highest no-show risk:</strong> ${escapeHtml(worst.space.name)} at ${(worst.noShowRate * 100).toFixed(1)}%. Consider overbooking by ${Math.ceil(worst.noShowRate * worst.space.capacity * 0.5)} slots during peak hours.</div>`,
     `<i class="ti ti-circle-check"></i><div><strong>Most reliable:</strong> ${escapeHtml(best.space.name)} (${(best.noShowRate * 100).toFixed(1)}% no-shows). Standard booking policy suffices.</div>`,
-    `<i class="ti ti-clock"></i><div><strong>Peak demand:</strong> ${peak.hour}:00 with ${(peak.predictedDemand * 100).toFixed(0)}% projected occupancy. Recommend dynamic pricing or staggered slots.</div>`,
     `<i class="ti ti-trending-up"></i><div><strong>Reallocation impact:</strong> ${a.walkinTotal} walk-in slots recovered, raising utilization from ${(a.utilBefore * 100).toFixed(1)}% to ${(a.utilAfter * 100).toFixed(1)}%.</div>`,
   ];
+
+  if (state.forecast?.length) {
+    const peak = state.forecast.reduce(
+      (m, f) => (f.predictedDemand > m.predictedDemand ? f : m),
+      state.forecast[0],
+    );
+    insights.splice(2, 0, `<i class="ti ti-clock"></i><div><strong>Peak demand:</strong> ${peak.hour}:00 with ${(peak.predictedDemand * 100).toFixed(0)}% projected occupancy. Recommend dynamic pricing or staggered slots.</div>`);
+  }
 
   document.getElementById('insights').innerHTML = insights
     .map((html) => `<div class="insight">${html}</div>`).join('');
